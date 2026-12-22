@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from motor.motor_asyncio import AsyncIOMotorClient
 import torch
-from weather_forecast.model import WeatherProbabilisticTCN
+from weather_forecast.model import WeatherProbabilisticMLP
 from router import router
 from dotenv import load_dotenv
 
@@ -37,13 +37,13 @@ def load_forecast_model():
     model_path = Path(
         os.getenv(
             "FORECAST_MODEL_PATH",
-            "forecast-models/weather-probabilistic-tcn/model.pth",
+            "forecast-models/weather-probabilistic-mlp/model.pth",
         )
     )
     config_path = Path(
         os.getenv(
             "FORECAST_MODEL_CONFIG_PATH",
-            "forecast-models/weather-probabilistic-tcn/config.json",
+            "forecast-models/weather-probabilistic-mlp/config.json",
         )
     )
     if not model_path.is_absolute():
@@ -58,19 +58,7 @@ def load_forecast_model():
     with config_path.open(encoding="utf-8") as config_file:
         config = json.load(config_file)
 
-    model = WeatherProbabilisticTCN(
-        lookback=config["lookback"],
-        horizon=config["horizon"],
-        hidden_channels=config["hidden_channels"],
-        kernel_size=config["kernel_size"],
-        levels=config["levels"],
-        dropout=config["dropout"],
-        min_std=torch.tensor(config["min_std"]),
-        normalize=True,
-        denormalize=True,
-        means=torch.tensor(config["normalization"]["means"]),
-        stds=torch.tensor(config["normalization"]["stds"]),
-    )
+    model = WeatherProbabilisticMLP.from_config(config, normalize=True, denormalize=True)
     model.load_state_dict(torch.load(model_path, map_location=torch.device("cpu")))
     model.eval()
 

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "weather-forecast"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "weather_forecast"))
 
 from datasets import WeatherDataset
 

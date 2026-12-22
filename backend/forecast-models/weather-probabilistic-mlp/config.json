@@ -1,0 +1,87 @@
+{
+  "model_class": "WeatherProbabilisticMLP",
+  "lookback": 24,
+  "horizon": 24,
+  "hidden_size": 512,
+  "layers": 2,
+  "dropout": 0.5,
+  "min_std": [
+    0.02150142937898636,
+    0.04483114928007126,
+    0.04155084863305092
+  ],
+  "physical_min_std": [
+    0.20000000298023224,
+    0.4000000059604645,
+    0.800000011920929
+  ],
+  "normalization": {
+    "enabled": true,
+    "means": [
+      10.802655539453278,
+      1012.9049054725367,
+      70.46674620041838,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "stds": [
+      9.301707081439522,
+      8.922368232101963,
+      19.25351639693105,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "channels": [
+    "temperature",
+    "pressure",
+    "humidity",
+    "hour_sin",
+    "hour_cos",
+    "day_of_year_sin",
+    "day_of_year_cos"
+  ],
+  "target_variables": [
+    "temperature",
+    "pressure",
+    "humidity"
+  ],
+  "time_features": [
+    "hour",
+    "day_of_year"
+  ],
+  "derived_features": [],
+  "data_dir": "data/weather-data",
+  "training": {
+    "epochs": 60,
+    "data": "train+validation",
+    "seed": 0
+  },
+  "selection_metric": "mean_relative_mae_to_24h_persistence",
+  "validation_value": 0.6042186110526641,
+  "test_value": 0.6080224039718503,
+  "test_metrics": {
+    "temperature": {
+      "mae": 2.059992790222168,
+      "rmse": 2.8307454586029053,
+      "nll": 1.396653413772583,
+      "coverage_95": 0.9566322565078735
+    },
+    "pressure": {
+      "mae": 1.866850733757019,
+      "rmse": 2.845947265625,
+      "nll": 1.1549166440963745,
+      "coverage_95": 0.9592339396476746
+    },
+    "humidity": {
+      "mae": 7.498526573181152,
+      "rmse": 10.473323822021484,
+      "nll": 2.664644956588745,
+      "coverage_95": 0.9424698948860168
+    }
+  }
+}

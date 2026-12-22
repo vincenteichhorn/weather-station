@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import torch
 
 from datasets import WeatherDataset
-from model import WeatherProbabilisticTCN
+from model import WeatherProbabilisticMLP
 
 TARGET_VARIABLES = ("temperature", "pressure", "humidity")
 
@@ -16,20 +16,7 @@ def load_model(model_directory: Path, device: torch.device):
     with (model_directory / "config.json").open(encoding="utf-8") as config_file:
         config = json.load(config_file)
 
-    normalization = config["normalization"]
-    model = WeatherProbabilisticTCN(
-        lookback=config["lookback"],
-        horizon=config["horizon"],
-        hidden_channels=config["hidden_channels"],
-        kernel_size=config["kernel_size"],
-        levels=config["levels"],
-        dropout=config["dropout"],
-        min_std=torch.tensor(config["min_std"]),
-        means=torch.tensor(normalization["means"]),
-        stds=torch.tensor(normalization["stds"]),
-        normalize=False,
-        denormalize=False,
-    ).to(device)
+    model = WeatherProbabilisticMLP.from_config(config).to(device)
     state_dict = torch.load(model_directory / "model.pth", map_location=device, weights_only=True)
     model.load_state_dict(state_dict)
     model.eval()
@@ -93,18 +80,18 @@ def plot_example(
 
     axes[-1].set_xlabel("hours")
     axes[-1].set_xlim(0, len(time_axis) - 1)
-    figure.suptitle(f"Validation example {example_index}")
+    figure.suptitle(f"Test example {example_index}")
     figure.tight_layout()
     figure.savefig(output_path, dpi=150)
     plt.close(figure)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Plot probabilistic validation forecasts")
+    parser = argparse.ArgumentParser(description="Plot probabilistic test forecasts")
     parser.add_argument(
         "--model-folder",
         type=Path,
-        default=Path("models/weather-probabilistic-tcn"),
+        default=Path("models/weather-probabilistic-mlp"),
     )
     parser.add_argument("--output", type=Path, default=Path("plots"))
     parser.add_argument("--examples", type=int, default=3)
@@ -124,17 +111,17 @@ def main():
         lookback_hours=config["lookback"],
         horizon_hours=config["horizon"],
     )
-    _, validation_dataset, _ = dataset.split()
+    _, _, test_dataset = dataset.split()
 
     args.output.mkdir(parents=True, exist_ok=True)
-    example_count = min(args.examples, len(validation_dataset))
-    example_indices = random.Random(args.seed).sample(range(len(validation_dataset)), example_count)
+    example_count = min(args.examples, len(test_dataset))
+    example_indices = random.Random(args.seed).sample(range(len(test_dataset)), example_count)
     for plot_index, example_index in enumerate(example_indices):
         plot_example(
             model,
-            validation_dataset[example_index],
+            test_dataset[example_index],
             config,
-            args.output / f"validation_{plot_index}.png",
+            args.output / f"test_{plot_index}.png",
             device,
             example_index,
         )
